@@ -17,5 +17,7 @@ public class RegisterRequest {
 	@NotNull(message = "Balance cannot be null")
 	@PositiveOrZero(message = "Balance must be zero or positive")
 	private Double balance;
+	@NotNull(message = "Role cannot be null")
+	private String role;
 
 }

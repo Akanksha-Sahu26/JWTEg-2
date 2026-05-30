@@ -1,6 +1,7 @@
 package com.example.demo.util;
 
 import java.util.Date;
+import java.util.List;
 
 import javax.crypto.SecretKey;
 
@@ -24,11 +25,12 @@ public class JwtUtil {
 		 return sKey;
 	 }
 	 
-	 public String generateToken(String email)
+	 public String generateToken(String email,List<String> roles)
 	 {
 		 return Jwts.builder()
 				 .setSubject(email)
 				 .setIssuedAt(new Date(System.currentTimeMillis()))
+				 .claim("roles", roles)
 				 .setExpiration(new Date(System.currentTimeMillis()+1000*60*60))
 				 .signWith(getSigningKey())
 				 .compact();
@@ -44,6 +46,11 @@ public class JwtUtil {
 		 Claims claims=extractClaims(token);
 		  return  claims.getSubject();
 	 }
+	 public List<String> extractRole(String token)
+	 {
+		 Claims claims=extractClaims(token);
+		  return  (List<String>)claims.get("roles");
+	 }
 	 // most imp method which checks,validates token and throws exception 
 	 public Claims extractClaims(String token)
 	 {
@@ -57,5 +64,5 @@ public class JwtUtil {
          return false;
          return true;
 	 }
-
+     
 }

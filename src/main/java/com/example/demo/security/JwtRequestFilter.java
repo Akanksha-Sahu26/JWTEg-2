@@ -1,10 +1,12 @@
 package com.example.demo.security;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -35,7 +37,13 @@ public class JwtRequestFilter extends OncePerRequestFilter{
 		{
 			if(jwtUtil.validateToken(jwt, email))
 					{
-				     UsernamePasswordAuthenticationToken authToken=new UsernamePasswordAuthenticationToken(email, null,Collections.EMPTY_LIST);
+				List<String> roles=jwtUtil.extractRole(jwt);
+				List<SimpleGrantedAuthority> authorities=new ArrayList<>();
+				for(String role:roles)
+				{
+					authorities.add(new SimpleGrantedAuthority(role));
+				}
+				     UsernamePasswordAuthenticationToken authToken=new UsernamePasswordAuthenticationToken(email, null,authorities);
 				     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 				     SecurityContextHolder.getContext().setAuthentication(authToken);
 					}

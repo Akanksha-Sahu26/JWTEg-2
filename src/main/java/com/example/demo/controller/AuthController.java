@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,7 @@ public class AuthController {
      public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest request)
      {
     	 System.out.println("Controller hit");
-    	 service.registerCustomer(request.getEmail(), request.getPwd(), request.getBalance());
+    	 service.registerCustomer(request.getEmail(), request.getPwd(), request.getBalance(),request.getRole());
     	 return ResponseEntity.ok("Customer registered successfully");
     	 
      }
@@ -54,5 +55,12 @@ public class AuthController {
     	 String email=SecurityContextHolder.getContext().getAuthentication().getName();
     	 Customer customer=service.getCustomerDetails(email);
     	 return ResponseEntity.ok(customer);
+     }
+     
+     @GetMapping("/admin")
+     public ResponseEntity<List<Customer>> getAllCustomers()
+     {
+         List<Customer> customers=service.getAllCustomers();
+    	 return ResponseEntity.ok(customers);
      }
 }

@@ -24,6 +24,8 @@ public class SecurityConfig {
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http.authorizeHttpRequests((requests) -> requests
 		.requestMatchers( "/auth/login","/auth/register").permitAll()
+		.requestMatchers("/auth/account").hasAnyRole("USER","ADMIN")
+		.requestMatchers("/auth/admin").hasRole("ADMIN")
 		.anyRequest().authenticated())
 		.sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 		http.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);

@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,17 +23,21 @@ public AuthService(CustomerRepository repo, PasswordEncoder encoder) {
 	this.repo = repo;
 	this.encoder = encoder;
 }
-   public void registerCustomer(String email,String pwd,Double balance)
+   public void registerCustomer(String email,String pwd,Double balance,String role)
    {
 	   System.out.println("Register");
 	   if(repo.findByEmail(email).isPresent())
 	   {
 		   throw new IllegalArgumentException("Email already exists");
 	   }
+	   if(!role.equalsIgnoreCase("ROLE_USER") && !role.equalsIgnoreCase("ROLE_ADMIN"))
+	   {
+		   throw new IllegalArgumentException("Invalid role");
+	   }
 	   Customer cust=new Customer();
 	   cust.setEmail(email);
 	   cust.setPwd(encoder.encode(pwd));
-	   cust.setRole("ROLE_USER");
+	   cust.setRole(role.toUpperCase());
 	   cust.setBalance(balance);
 	   repo.save(cust);
 	   System.out.println("Register succesfully");
@@ -47,8 +53,17 @@ public AuthService(CustomerRepository repo, PasswordEncoder encoder) {
   }
    public String generateToken(String email)
    {
-	   return jwtUtil.generateToken(email);
+	   Customer customer=repo.findByEmail(email).orElse(null);
+	   if(customer==null)
+	   {
+		   throw new IllegalArgumentException("Customer not found");
+	   }
+	   
+	   return jwtUtil.generateToken(email,List.of(customer.getRole()));
    }
-   
+   public List<Customer> getAllCustomers()
+   {
+	   return repo.findAll();
+   }
    
 }
